@@ -7,10 +7,11 @@ from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import StrEnum
 from html import escape
-from importlib.metadata import version
 from itertools import combinations
 from pathlib import Path
 from typing import cast
+
+__version__ = "0.1.0"
 
 
 class InputError(ValueError):
@@ -133,6 +134,11 @@ def _text(value: object, path: str, *, identifier: bool = False) -> str:
         raise InputError(f"{path} must be a non-empty string")
     if identifier and value != value.strip():
         raise InputError(f"{path} must not start or end with whitespace")
+    if identifier and any(
+        not (character.isascii() and (character.isalnum() or character in "_.-"))
+        for character in value
+    ):
+        raise InputError(f"{path} must contain only letters, numbers, '_', '.', or '-'")
     return value
 
 
@@ -410,7 +416,17 @@ def solve(trip: Trip) -> Plan | Failure:
                 ranked.append((score, plan))
 
     if ranked:
-        return min(ranked, key=lambda item: item[0])[1]
+        plan = min(ranked, key=lambda item: item[0])[1]
+        final_state = replay(trip, plan)
+        expected_state = ReplayState(
+            people_at_start=frozenset(person.id for person in trip.people),
+            people_at_finish=frozenset(),
+            vehicles_at_start=frozenset(vehicle.id for vehicle in trip.vehicles),
+            vehicles_at_finish=frozenset(),
+        )
+        if final_state != expected_state:
+            raise AssertionError("replay did not return every person and vehicle to the start")
+        return plan
     if not saw_subset:
         return Failure(
             FailureCode.CONSTRAINTS_BLOCK_PLAN,
@@ -660,7 +676,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     command = cast(str, args.command)
     if command == "version":
-        print(f"hikehandoff {version('hikehandoff')}")
+        print(f"hikehandoff {__version__}")
         return 0
 
     try:
@@ -710,6 +726,7 @@ __all__ = [
     "Plan",
     "ReplayState",
     "Trip",
+    "__version__",
     "failure_to_dict",
     "load_trip",
     "load_trip_data",

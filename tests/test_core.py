@@ -1,18 +1,24 @@
 from __future__ import annotations
 
 import json
+import subprocess
+import sys
+import zipapp
 from collections.abc import Callable
 from copy import deepcopy
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
 import pytest
 
+import hikehandoff
 from hikehandoff import (
     Failure,
     FailureCode,
     InputError,
     Plan,
+    ReplayState,
     load_trip_data,
     main,
     render_html,
@@ -84,6 +90,38 @@ def test_loader_builds_sorted_immutable_domain_objects() -> None:
             lambda data: data["people"][0]["can_drive"].append("ghost"),
             "unknown vehicle 'ghost'",
         ),
+        (lambda data: data.__delitem__("name"), r"missing key\(s\): name"),
+        (lambda data: data.__setitem__("extra", True), r"unknown key\(s\): extra"),
+        (lambda data: data.__setitem__("name", " "), "name must be a non-empty string"),
+        (
+            lambda data: data.__setitem__("route_minutes", 0),
+            "route_minutes must be a positive integer",
+        ),
+        (lambda data: data.__setitem__("people", "wrong"), "people must be an array"),
+        (
+            lambda data: data["people"][0].__setitem__("id", " alex"),
+            "must not start or end with whitespace",
+        ),
+        (
+            lambda data: data["people"][0].__setitem__("id", "alex smith"),
+            "must contain only letters, numbers, '_', '.', or '-'",
+        ),
+        (
+            lambda data: data["people"][0].__setitem__("can_drive", ["van", "van"]),
+            "contains duplicate id 'van'",
+        ),
+        (
+            lambda data: data["locations"].__setitem__("finish", "North Trailhead"),
+            "locations.start and locations.finish must differ",
+        ),
+        (
+            lambda data: data.__setitem__("vehicles", []),
+            "vehicles must contain at least one vehicle",
+        ),
+        (
+            lambda data: data.__setitem__("people", []),
+            "people must contain at least one person",
+        ),
     ],
 )
 def test_loader_rejects_invalid_references_and_duplicates(
@@ -94,6 +132,11 @@ def test_loader_rejects_invalid_references_and_duplicates(
 
     with pytest.raises(InputError, match=message):
         load_trip_data(data)
+
+
+def test_loader_requires_a_root_object() -> None:
+    with pytest.raises(InputError, match="root must be an object"):
+        load_trip_data([])
 
 
 def test_loader_rejects_conflicting_stage_constraints() -> None:
@@ -210,6 +253,16 @@ def test_solver_reports_impossible_distinct_driver_assignment() -> None:
     assert result.code is FailureCode.DRIVER_ASSIGNMENT_IMPOSSIBLE
 
 
+def test_solver_reports_constraints_that_block_every_convoy() -> None:
+    data = feasible_data()
+    data["constraints"]["never_stage"] = ["hatch", "van"]
+
+    result = solve(load_trip_data(data))
+
+    assert isinstance(result, Failure)
+    assert result.code is FailureCode.CONSTRAINTS_BLOCK_PLAN
+
+
 def test_replay_proves_every_person_and_vehicle_returns_to_start() -> None:
     trip = load_trip_data(feasible_data())
     result = solve(trip)
@@ -223,6 +276,34 @@ def test_replay_proves_every_person_and_vehicle_returns_to_start() -> None:
     assert final_state.vehicles_at_finish == frozenset()
 
 
+def test_solver_rejects_a_plan_with_an_invalid_replay_terminal_state(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    def invalid_replay(_trip: object, _plan: object) -> ReplayState:
+        return ReplayState(frozenset(), frozenset(), frozenset(), frozenset())
+
+    monkeypatch.setattr(hikehandoff, "replay", invalid_replay)
+
+    with pytest.raises(AssertionError, match="replay did not return every person and vehicle"):
+        solve(load_trip_data(feasible_data()))
+
+
+def test_replay_rejects_corrupted_assignments() -> None:
+    trip = load_trip_data(feasible_data())
+    plan = solve(trip)
+    assert isinstance(plan, Plan)
+
+    with pytest.raises(ValueError, match="return riders do not match"):
+        replay(trip, replace(plan, return_rider_ids=("alex",)))
+
+    duplicated_ride = replace(
+        plan.post_route_rides[0],
+        person_ids=("alex", "alex", "blair", "casey", "devon", "erin"),
+    )
+    with pytest.raises(ValueError, match="multiple post-route seats"):
+        replay(trip, replace(plan, post_route_rides=(duplicated_ride,)))
+
+
 def test_cli_checks_and_writes_three_reproducible_reports(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -231,6 +312,10 @@ def test_cli_checks_and_writes_three_reproducible_reports(
 
     assert main(["check", str(input_path)]) == 0
     assert "OK Granite Traverse" in capsys.readouterr().out
+
+    assert main(["check", str(input_path), "--json"]) == 0
+    check_report = json.loads(capsys.readouterr().out)
+    assert check_report["status"] == "feasible"
 
     output = tmp_path / "reports"
     assert main(["plan", str(input_path), "--output", str(output)]) == 0
@@ -301,3 +386,22 @@ def test_html_report_escapes_trip_content() -> None:
 def test_cli_prints_installed_version(capsys: pytest.CaptureFixture[str]) -> None:
     assert main(["version"]) == 0
     assert capsys.readouterr().out == "hikehandoff 0.1.0\n"
+
+
+def test_standalone_zipapp_prints_version_without_site_packages(tmp_path: Path) -> None:
+    archive = tmp_path / "hikehandoff.pyz"
+    zipapp.create_archive(
+        Path(__file__).parents[1] / "src",
+        archive,
+        main="hikehandoff:main",
+    )
+
+    result = subprocess.run(
+        [sys.executable, "-S", str(archive), "version"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
+
+    assert result.returncode == 0, result.stderr
+    assert result.stdout == "hikehandoff 0.1.0\n"
