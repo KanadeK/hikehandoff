@@ -83,7 +83,7 @@ Run the failing command alone, repair that failure, then rerun the canonical gat
 uv run --no-sync python scripts/check.py
 ```
 
-The gate removes and rebuilds only the ignored `build/`, `dist/`, and `release/` directories. Its final line must be:
+The gate removes and rebuilds only the ignored `build/`, `dist/`, `release/`, and `.test-tmp/` directories. Its final line must be:
 
 ```text
 PASS HikeHandoff 0.1.0 release gate

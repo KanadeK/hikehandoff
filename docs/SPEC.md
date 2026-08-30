@@ -22,7 +22,7 @@ The primary user is a small outdoor group currently solving this with messages o
 ## Commands
 
 ```console
-uv sync --extra dev --python 3.12
+uv sync --extra dev --locked
 uv run --no-sync pytest --cov=hikehandoff --cov-branch --cov-fail-under=90
 uv run --no-sync ruff format --check .
 uv run --no-sync ruff check .
@@ -80,7 +80,7 @@ Rules:
 src/hikehandoff/       Runtime package and CLI
 tests/                 Unit and integration tests
 examples/              Runnable success and failure fixtures
-docs/                  Research, architecture, formats, and repair guidance
+docs/                  Specification, scoped research, and repair guidance
 tasks/                 Implementation plan and completion checklist
 scripts/check.py       One-command local release gate
 .github/workflows/     CI configuration
@@ -122,11 +122,11 @@ Names are descriptive, public functions are typed, and no abstraction is introdu
 
 1. `examples/feasible.json` produces a deterministic plan whose replay ends with all people and vehicles at the start.
 2. The plan includes convoy drivers, the returning vehicle, vehicles left at the finish, post-route seating, elapsed minutes, and total vehicle-minutes.
-3. Three valid-but-infeasible examples distinguish insufficient finish seats, insufficient return capacity, and impossible distinct-driver assignment; each exits `1` and writes no output directory.
+3. Four valid-but-infeasible examples distinguish blocked constraints, insufficient finish seats, insufficient return capacity, and impossible distinct-driver assignment; each exits `1` and writes no output directory.
 4. Malformed JSON and invalid references exit `2` with a concise boundary error.
 5. JSON, Markdown, and script-free HTML reports are produced from the same plan.
-6. The documented release gate passes tests, coverage, format, lint, strict typing, dependency audit, package build, clean installation, example behavior, deterministic artifacts, and secret/author checks.
-7. GitHub `main` and tag CI pass; annotated `v0.1.0` has a non-draft, non-prerelease Release with wheel, sdist, zipapp, example bundle, and checksums.
+6. The documented release gate passes tests, coverage, format, lint, strict typing, dependency audit, package build, clean installation, example behavior, and deterministic artifacts.
+7. Git history and contributors contain only the intended author; GitHub `main` and tag CI pass; annotated `v0.1.0` has a non-draft, non-prerelease Release with wheel, sdist, zipapp, example bundle, and checksums.
 8. A fresh environment installs the published wheel and generates a verified example plan before Gmail notification is sent.
 
 ## Open Questions
