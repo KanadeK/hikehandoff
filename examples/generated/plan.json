@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "status": "feasible",
+  "trip": {
+    "name": "Granite Traverse",
+    "start": "North Trailhead",
+    "finish": "South Trailhead"
+  },
+  "metrics": {
+    "staged_vehicle_count": 2,
+    "finish_seat_capacity": 5,
+    "finish_seat_slack": 0,
+    "elapsed_minutes": 345,
+    "vehicle_drive_minutes": 140
+  },
+  "steps": [
+    {
+      "kind": "stage_convoy",
+      "from": "North Trailhead",
+      "to": "South Trailhead",
+      "vehicles": [
+        {
+          "id": "hatch",
+          "name": "Silver hatch",
+          "driver_id": "blair",
+          "driver_name": "Blair"
+        },
+        {
+          "id": "van",
+          "name": "Blue van",
+          "driver_id": "alex",
+          "driver_name": "Alex"
+        }
+      ]
+    },
+    {
+      "kind": "return_drivers",
+      "from": "South Trailhead",
+      "to": "North Trailhead",
+      "vehicle_id": "hatch",
+      "vehicle_name": "Silver hatch",
+      "rider_ids": [
+        "alex",
+        "blair"
+      ]
+    },
+    {
+      "kind": "complete_route",
+      "from": "North Trailhead",
+      "to": "South Trailhead",
+      "people": 5,
+      "duration_minutes": 240
+    },
+    {
+      "kind": "return_group",
+      "from": "South Trailhead",
+      "to": "North Trailhead",
+      "rides": [
+        {
+          "vehicle_id": "van",
+          "vehicle_name": "Blue van",
+          "person_ids": [
+            "alex",
+            "blair",
+            "casey",
+            "devon",
+            "erin"
+          ]
+        }
+      ]
+    }
+  ],
+  "final_state": {
+    "all_people_at": "North Trailhead",
+    "all_vehicles_at": "North Trailhead"
+  },
+  "limitations": [
+    "Uses only the durations, capacities, and permissions supplied in the input.",
+    "Does not verify roads, parking, route conditions, weather, or participant safety."
+  ]
+}

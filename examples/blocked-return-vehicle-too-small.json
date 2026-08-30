@@ -1,0 +1,17 @@
+{
+  "name": "Three staged cars, no three-seat return car",
+  "locations": {"start": "Start", "finish": "Finish"},
+  "drive_minutes_one_way": 20,
+  "route_minutes": 120,
+  "people": [
+    {"id": "alex", "name": "Alex", "can_drive": ["a"]},
+    {"id": "blair", "name": "Blair", "can_drive": ["b"]},
+    {"id": "casey", "name": "Casey", "can_drive": ["c"]}
+  ],
+  "vehicles": [
+    {"id": "a", "name": "Car A", "seats": 2},
+    {"id": "b", "name": "Car B", "seats": 2},
+    {"id": "c", "name": "Car C", "seats": 2}
+  ],
+  "constraints": {"must_stage": ["a", "b", "c"], "never_stage": [], "return_vehicle": null}
+}

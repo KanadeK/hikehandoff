@@ -1,0 +1,18 @@
+{
+  "name": "Five people, five total seats",
+  "locations": {"start": "Start", "finish": "Finish"},
+  "drive_minutes_one_way": 20,
+  "route_minutes": 120,
+  "people": [
+    {"id": "alex", "name": "Alex", "can_drive": ["hatch"]},
+    {"id": "blair", "name": "Blair", "can_drive": ["suv"]},
+    {"id": "casey", "name": "Casey", "can_drive": []},
+    {"id": "devon", "name": "Devon", "can_drive": []},
+    {"id": "erin", "name": "Erin", "can_drive": []}
+  ],
+  "vehicles": [
+    {"id": "hatch", "name": "Hatch", "seats": 2},
+    {"id": "suv", "name": "SUV", "seats": 3}
+  ],
+  "constraints": {"must_stage": [], "never_stage": [], "return_vehicle": null}
+}

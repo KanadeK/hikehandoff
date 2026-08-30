@@ -1,0 +1,16 @@
+{
+  "name": "One person can drive two required cars",
+  "locations": {"start": "Start", "finish": "Finish"},
+  "drive_minutes_one_way": 20,
+  "route_minutes": 120,
+  "people": [
+    {"id": "alex", "name": "Alex", "can_drive": ["hatch", "van"]},
+    {"id": "blair", "name": "Blair", "can_drive": []},
+    {"id": "casey", "name": "Casey", "can_drive": []}
+  ],
+  "vehicles": [
+    {"id": "hatch", "name": "Hatch", "seats": 2},
+    {"id": "van", "name": "Van", "seats": 3}
+  ],
+  "constraints": {"must_stage": [], "never_stage": [], "return_vehicle": null}
+}

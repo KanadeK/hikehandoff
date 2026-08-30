@@ -1,0 +1,25 @@
+{
+  "name": "Granite Traverse",
+  "locations": {
+    "start": "North Trailhead",
+    "finish": "South Trailhead"
+  },
+  "drive_minutes_one_way": 35,
+  "route_minutes": 240,
+  "people": [
+    {"id": "alex", "name": "Alex", "can_drive": ["van"]},
+    {"id": "blair", "name": "Blair", "can_drive": ["hatch"]},
+    {"id": "casey", "name": "Casey", "can_drive": []},
+    {"id": "devon", "name": "Devon", "can_drive": []},
+    {"id": "erin", "name": "Erin", "can_drive": []}
+  ],
+  "vehicles": [
+    {"id": "van", "name": "Blue van", "seats": 5},
+    {"id": "hatch", "name": "Silver hatch", "seats": 2}
+  ],
+  "constraints": {
+    "must_stage": [],
+    "never_stage": [],
+    "return_vehicle": null
+  }
+}
