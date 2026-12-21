@@ -2,7 +2,7 @@
 
 [![CI](https://github.com/KanadeK/hikehandoff/actions/workflows/ci.yml/badge.svg)](https://github.com/KanadeK/hikehandoff/actions/workflows/ci.yml)
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-3776AB)](https://www.python.org/)
-[![MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-red.svg)](LICENSE)
 
 HikeHandoff is an offline CLI that computes an exact, replayable vehicle-shuttle plan for a one-way hike or paddle. Give it the people, vehicles, seat counts, driver permissions, and route times you already know. It either produces concrete staging and return assignments or explains why no plan exists.
 
